@@ -1,6 +1,6 @@
 import DealCard from '../../components/myDeals/DealCard';
 import { Text, View, ScrollView, Image, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, Easing, ActivityIndicator, Alert, RefreshControl } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons, MaterialIcons, Feather } from "@expo/vector-icons";
@@ -2664,18 +2664,19 @@ export default function Home() {
                 animationType="fade"
                 onRequestClose={() => setIsInventoryEditVisible(false)}
             >
-                <KeyboardAvoidingView
-                    className="flex-1"
-                    behavior={Platform.OS === "ios" ? "padding" : "height"}
-                >
-                    <View className="flex-1 bg-black/45 justify-end">
-                        <TouchableOpacity
-                            activeOpacity={1}
-                            className="flex-1"
-                            onPress={() => setIsInventoryEditVisible(false)}
-                        />
+                <SafeAreaProvider>
+                    <KeyboardAvoidingView
+                        className="flex-1"
+                        behavior={Platform.OS === "ios" ? "padding" : "height"}
+                    >
+                        <View className="flex-1 bg-black/45 justify-end">
+                            <TouchableOpacity
+                                activeOpacity={1}
+                                className="flex-1"
+                                onPress={() => setIsInventoryEditVisible(false)}
+                            />
 
-                        <View className="bg-white rounded-t-[28px] px-5 pt-4 pb-6">
+                        <SafeAreaView edges={["bottom"]} className="bg-white rounded-t-[28px] px-5 pt-4">
                             <View className="items-center mb-4">
                                 <View className="w-14 h-1.5 rounded-full bg-gray-300" />
                             </View>
@@ -2752,9 +2753,10 @@ export default function Home() {
                                     <Text className="text-[13px] font-lato-bold text-white">Save</Text>
                                 </TouchableOpacity>
                             </View>
+                        </SafeAreaView>
                         </View>
-                    </View>
-                </KeyboardAvoidingView>
+                    </KeyboardAvoidingView>
+                </SafeAreaProvider>
             </Modal>
         </View>
     );

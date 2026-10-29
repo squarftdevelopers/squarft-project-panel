@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Image, TouchableOpacity, Dimensions, ActivityIndicator, Alert } from "react-native";
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, BottomSheetTextInput } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { dealService } from "../services/dealService";
 import ImageLightbox from "./ImageLightbox";
@@ -302,6 +303,7 @@ const getActiveDealId = (variant) => {
 
 export default function ProjectDetailModal({ visible, onClose, project, variant, onVariantUpdate, showDealSummary = false, showFollowUps = false }) {
     const sheetRef = useRef(null);
+    const insets = useSafeAreaInsets();
     const [sheetView, setSheetView] = useState("property");
     const [isImageLightboxVisible, setIsImageLightboxVisible] = useState(false);
     const [paymentPlan, setPaymentPlan] = useState(() => buildPaymentPlan(variant));
@@ -644,6 +646,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
             android_keyboardInputMode="adjustResize"
             backgroundStyle={{ borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: "#fff" }}
             handleIndicatorStyle={{ backgroundColor: "#CBD5E1" }}
+            bottomInset={insets.bottom}
         >
             <BottomSheetScrollView
                 showsVerticalScrollIndicator={false}

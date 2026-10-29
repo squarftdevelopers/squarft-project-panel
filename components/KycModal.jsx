@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { fetchDeveloperKyc, logout } from '../store/slices/authSlice';
 import { clearProjects } from '../store/slices/projectsSlice';
 import { resetInventory } from '../store/slices/inventorySlice';
@@ -10,7 +10,6 @@ import { clearNotifications } from '../store/slices/notificationSlice';
 import { authService } from '../services/authService';
 
 export default function KycModal() {
-    const insets = useSafeAreaInsets();
     const dispatch = useDispatch();
     const [refreshing, setRefreshing] = useState(false);
     const {
@@ -91,46 +90,48 @@ export default function KycModal() {
             hardwareAccelerated
             onRequestClose={() => {}}
         >
-            <View style={styles.overlay}>
-                <View style={styles.container}>
-                    <View style={styles.visual}>
-                        <View style={[styles.headerBackground, rejected && styles.rejectedBackground]} />
-                        <View style={styles.handle} />
-                        <Image source={require('../assets/images/pana.png')} style={styles.illustration} resizeMode="contain" />
-                    </View>
-                    <View style={styles.copy}>
-                        <Text style={[styles.title, rejected && styles.rejectedTitle]}>
-                            {checkingStatus ? 'Checking KYC Status' : rejected ? 'KYC Rejected' : submitted ? 'KYC Submitted' : 'Please Complete Your KYC'}
-                        </Text>
-                        <Text style={styles.description}>
-                            {checkingStatus
-                                ? 'Please wait while we verify your account status.'
-                                : rejected
-                                ? (kyc?.rejection_reason ? `Reason: ${kyc.rejection_reason}` : 'Your documents did not meet the requirements. Please re-upload valid documents.')
-                                : submitted
-                                    ? 'Your KYC is submitted for admin review. Access will unlock after approval.'
-                                    : 'Complete your KYC to start uploading projects and managing your inventory.'}
-                        </Text>
-                    </View>
-                    <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 4) }]}>
-                        <Pressable
-                            style={[styles.button, rejected && styles.rejectedButton, actionLoading && styles.disabled]}
-                            onPress={handleAction}
-                            disabled={actionLoading}
-                            android_ripple={{ color: 'rgba(255,255,255,0.3)' }}
-                        >
-                            {actionLoading ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
-                                <Text style={styles.buttonText}>
-                                    {checkingStatus ? 'Checking Status' : submitted ? 'Refresh Status' : rejected ? 'Re-upload Documents' : 'Complete KYC'}
-                                </Text>
-                            )}
-                        </Pressable>
-                        <Pressable style={styles.logoutButton} onPress={handleLogout} hitSlop={8}>
-                            <Text style={styles.logoutText}>Log out</Text>
-                        </Pressable>
-                    </View>
+            <SafeAreaProvider>
+                <View style={styles.overlay}>
+                    <SafeAreaView edges={['bottom']} style={styles.container}>
+                        <View style={styles.visual}>
+                            <View style={[styles.headerBackground, rejected && styles.rejectedBackground]} />
+                            <View style={styles.handle} />
+                            <Image source={require('../assets/images/pana.png')} style={styles.illustration} resizeMode="contain" />
+                        </View>
+                        <View style={styles.copy}>
+                            <Text style={[styles.title, rejected && styles.rejectedTitle]}>
+                                {checkingStatus ? 'Checking KYC Status' : rejected ? 'KYC Rejected' : submitted ? 'KYC Submitted' : 'Please Complete Your KYC'}
+                            </Text>
+                            <Text style={styles.description}>
+                                {checkingStatus
+                                    ? 'Please wait while we verify your account status.'
+                                    : rejected
+                                    ? (kyc?.rejection_reason ? `Reason: ${kyc.rejection_reason}` : 'Your documents did not meet the requirements. Please re-upload valid documents.')
+                                    : submitted
+                                        ? 'Your KYC is submitted for admin review. Access will unlock after approval.'
+                                        : 'Complete your KYC to start uploading projects and managing your inventory.'}
+                            </Text>
+                        </View>
+                        <View style={[styles.bottomBar, { paddingBottom: 4 }]}>
+                            <Pressable
+                                style={[styles.button, rejected && styles.rejectedButton, actionLoading && styles.disabled]}
+                                onPress={handleAction}
+                                disabled={actionLoading}
+                                android_ripple={{ color: 'rgba(255,255,255,0.3)' }}
+                            >
+                                {actionLoading ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
+                                    <Text style={styles.buttonText}>
+                                        {checkingStatus ? 'Checking Status' : submitted ? 'Refresh Status' : rejected ? 'Re-upload Documents' : 'Complete KYC'}
+                                    </Text>
+                                )}
+                            </Pressable>
+                            <Pressable style={styles.logoutButton} onPress={handleLogout} hitSlop={8}>
+                                <Text style={styles.logoutText}>Log out</Text>
+                            </Pressable>
+                        </View>
+                    </SafeAreaView>
                 </View>
-            </View>
+            </SafeAreaProvider>
         </Modal>
     );
 }
