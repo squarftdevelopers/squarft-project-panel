@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { View, Text, TextInput, TouchableOpacity, Platform, Modal, ActivityIndicator, Alert, Keyboard, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
-import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE } from "./ProjectLocationMap";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 
@@ -160,6 +160,7 @@ const DEFAULT_MAP_REGION = {
  * reliable at any zoom level and pairs naturally with reverse geocoding on region change.
  */
 export default function LocationMapPicker({ visible, initialAddress, onClose, onConfirm, confirmLabel = "Continue" }) {
+    const isWeb = Platform.OS === "web";
     const mapRef = useRef(null);
     const mountedRef = useRef(true);
     const geocodeRequestRef = useRef(0);
@@ -195,7 +196,9 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         try {
             const permission = await Location.requestForegroundPermissionsAsync();
             if (permission.status !== 'granted') {
-                Alert.alert('Location permission', 'You can still choose a location by moving the map.');
+                Alert.alert('Location permission', isWeb
+                    ? 'You can still search for an address.'
+                    : 'You can still choose a location by moving the map.');
                 return null;
             }
             const current = await getDeviceCoordinates();
@@ -204,7 +207,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
             console.log('[MAP PICKER] Current location unavailable:', error);
             return null;
         }
-    }, []);
+    }, [isWeb]);
 
     useEffect(() => () => {
         mountedRef.current = false;
@@ -215,12 +218,14 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         if (!visible) return;
         mountedRef.current = true;
         setMapReady(false);
-        setMode("current");
-        setAddress(initialAddress?.location ? initialAddress : null);
+        setMode(isWeb ? "custom" : "current");
+        setAddress(!isWeb && initialAddress?.location ? initialAddress : null);
         setSearchQuery("");
         setSearchResults([]);
         setShowResults(false);
         searchSessionTokenRef.current = null;
+        if (isWeb) return;
+
         setLocating(true);
 
         (async () => {
@@ -232,7 +237,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
             if (nextRegion) mapRef.current?.animateToRegion(regionToUse, 350);
             resolveAddress(regionToUse);
         })();
-    }, [visible, resolveAddress, initialAddress, locateDevice]);
+    }, [visible, resolveAddress, initialAddress, locateDevice, isWeb]);
 
     const handleRegionComplete = useCallback((nextRegion) => {
         setRegion(nextRegion);
@@ -312,7 +317,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
         onConfirm({ ...address, latitude: region.latitude, longitude: region.longitude });
     };
 
-    const confirmDisabled = !mapReady || loading || !address?.location;
+    const confirmDisabled = (isWeb ? locating : !mapReady) || loading || !address?.location;
 
     return (
         <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
@@ -322,7 +327,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                 insets instead of falling back to 0 and sitting under the notch. */}
             <SafeAreaProvider>
             <View className="flex-1 bg-white">
-                <MapWithLayers component={MapView} layersTop={160}
+                {isWeb ? <MapView /> : <MapWithLayers component={MapView} layersTop={160}
                     ref={mapRef}
                     provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
                     style={{ flex: 1 }}
@@ -333,11 +338,11 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                     showsUserLocation
                     toolbarEnabled={false}
                     moveOnMarkerPress={false}
-                />
-                <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', alignItems: 'center', transform: [{ translateY: -38 }] }}>
+                />}
+                {!isWeb && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', alignItems: 'center', transform: [{ translateY: -38 }] }}>
                     <Ionicons name="location" size={44} color="#4A43EC" />
                     <View style={{ width: 8, height: 4, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.2)', marginTop: -4 }} />
-                </View>
+                </View>}
 
                 <SafeAreaView style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="box-none">
                     <View className="flex-row items-center justify-between px-4 mt-2">
@@ -358,7 +363,7 @@ export default function LocationMapPicker({ visible, initialAddress, onClose, on
                         </TouchableOpacity>
                     </View>
 
-                    {mode === "custom" && (
+                    {(isWeb || mode === "custom") && (
                         <View className="px-4 mt-3">
                             <View className="flex-row items-center bg-white rounded-2xl px-4 h-12 shadow-lg">
                                 <Ionicons name="search" size={18} color="#9CA3AF" />

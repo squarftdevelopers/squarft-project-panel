@@ -1549,7 +1549,7 @@ export default function Home() {
 
     return (
         <View className="flex-1 bg-white">
-            <StatusBar style={activeTab === "Overview" ? "light" : "dark"} translucent backgroundColor="transparent" />
+            <StatusBar style={activeTab === "Overview" ? "light" : "dark"} />
             <Modal
                 visible={isProjectDropdownOpen && hasProjects}
                 transparent

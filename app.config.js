@@ -24,16 +24,12 @@ export default {
   scheme: 'squarftprojectpanel',
 
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   owner: 'squarft-team',
 
   ios: {
+    icon: './assets/icons/app-icon.png',
     supportsTablet: true,
     bundleIdentifier: 'com.squarft.projectpanel',
-
-    config: {
-      googleMapsApiKey,
-    },
 
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
@@ -49,25 +45,26 @@ export default {
 
     googleServicesFile: './google-services.json',
 
-    edgeToEdgeEnabled: true,
     softwareKeyboardLayoutMode: 'resize',
     predictiveBackGestureEnabled: false,
-
-    config: {
-      googleMaps: {
-        apiKey: googleMapsApiKey,
-      },
-    },
   },
 
   web: {
     output: 'static',
-    favicon: './assets/images/favicon.png',
+    favicon: './assets/icons/app-icon.png',
     bundler: 'metro',
   },
 
   plugins: [
     'expo-router',
+    'expo-asset',
+    [
+      'react-native-maps',
+      {
+        iosGoogleMapsApiKey: googleMapsApiKey,
+        androidGoogleMapsApiKey: googleMapsApiKey,
+      },
+    ],
     'expo-font',
     'expo-web-browser',
 
@@ -117,17 +114,6 @@ export default {
     ],
   ],
 
-  splash: {
-    image: './assets/icons/icon.png',
-    resizeMode: 'cover',
-    imageWidth: 200,
-    backgroundColor: '#4A43EC',
-
-    dark: {
-      backgroundColor: '#4A43EC',
-    },
-  },
-
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
@@ -148,7 +134,7 @@ export default {
   },
 
   runtimeVersion: {
-    policy: 'appVersion',
+    policy: 'fingerprint',
   },
   owner: 'squarft-team',
 };

@@ -139,7 +139,7 @@ export default function RootLayout() {
             <Provider store={store}>
                 <BottomSheetModalProvider>
                     <SafeAreaProvider>
-                        <StatusBar style="dark" backgroundColor="transparent" translucent={true} />
+                        <StatusBar style="dark" />
                         <AppInit />
                         <AndroidExitGuard />
                         <SessionExpiryGuard />
