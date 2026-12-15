@@ -8,12 +8,18 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "channel": "development"
+      "channel": "development",
+      "env": {
+        "EXPO_PUBLIC_USE_RN_FETCH": "1"
+      }
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
       "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_USE_RN_FETCH": "1"
+      },
       "android": {
         "buildType": "apk"
       }
@@ -21,6 +27,9 @@
     "production": {
       "environment": "production",
       "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_USE_RN_FETCH": "1"
+      },
       "autoIncrement": true
     },
     "production-apk": {
