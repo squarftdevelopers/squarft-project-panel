@@ -17,13 +17,11 @@ const getPushContextAsync = async () => {
 };
 
 const persistSession = async (token, user) => {
-  if (!token) return;
-  try {
-    await AsyncStorage.setItem('authToken', token);
-    await AsyncStorage.setItem('userData', JSON.stringify(user));
-  } catch (storageError) {
-    console.warn('⚠️ [AUTH SERVICE] Could not store session:', storageError.message);
-  }
+  if (!token) throw new Error('Authentication response did not include a session token.');
+  await AsyncStorage.multiSet([
+    ['authToken', token],
+    ['userData', JSON.stringify(user)],
+  ]);
 };
 
 const toAuthError = (error, fallback) => ({
