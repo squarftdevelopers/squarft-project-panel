@@ -15,6 +15,7 @@ import { getJwtExpiryMs, isJwtExpired } from '../utils/tokenExpiry';
 import { setUnauthorizedHandler } from '../utils/unauthorizedSession';
 
 import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
+import AppActivityTracker from "../components/AppActivityTracker";
 
 import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
 
@@ -143,6 +144,7 @@ export default function RootLayout() {
                         <AppInit />
                         <AndroidExitGuard />
                         <SessionExpiryGuard />
+                        <AppActivityTracker />
                         <PushNotificationRegistrar />
                         <Stack>
                             <Stack.Screen name="index" options={{ headerShown: false }} />
