@@ -66,7 +66,7 @@ export const authService = {
         role: ROLE,
         company_name: userData.company_name,
         company_type: userData.company_type,
-        rera_number: userData.rera_number,
+        rera_number: userData.rera_number?.trim() || null,
         location: userData.location,
         branch_id: userData.branch_id,
         ...pushContext,

@@ -57,10 +57,6 @@ export default function Register() {
             Alert.alert('Missing Information', 'Please select your company type');
             return;
         }
-        if (!reraNumber) {
-            Alert.alert('Missing Information', 'Please enter your RERA number');
-            return;
-        }
         if (mobile.length !== 10) {
             Alert.alert('Invalid Phone Number', 'Please enter a valid 10-digit phone number');
             return;
@@ -184,7 +180,7 @@ export default function Register() {
                         </View>
 
                         {/* RERA Number */}
-                        <Text className="text-gray-500 text-[13px] mb-1.5 font-lato-bold">RERA Number</Text>
+                        <Text className="text-gray-500 text-[13px] mb-1.5 font-lato-bold">RERA Number (Optional)</Text>
                         <View className="border border-gray-200 rounded-xl px-4 py-3 mb-4">
                             <TextInput
                                 value={reraNumber}
