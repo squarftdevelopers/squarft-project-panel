@@ -15,6 +15,7 @@ import { updateProject, addProject } from "../../store/slices/projectsSlice";
 import { addNotification } from "../../store/slices/notificationSlice";
 import { setInventoryLoading, setInventoryData, setInventoryError } from "../../store/slices/inventorySlice";
 import { projectOverviewApi, projectFormApi } from "../../services/api";
+import { profileService } from "../../services/profileService";
 import { updateStep6 } from "../../store/slices/projectSlice";
 import { visitService } from "../../services/visitService";
 
@@ -169,12 +170,28 @@ export default function Home() {
     const [projectsList, setProjectsList] = useState([]);
     const [overviewData, setOverviewData] = useState(null);
     const [overviewLoading, setOverviewLoading] = useState(false);
+    const [profileAvatarUrl, setProfileAvatarUrl] = useState(null);
     const [selectedRangeByType, setSelectedRangeByType] = useState({});
     const [fieldOfficerSheetVisible, setFieldOfficerSheetVisible] = useState(false);
     const [fieldOfficers, setFieldOfficers] = useState([]);
     const [fieldOfficersLoading, setFieldOfficersLoading] = useState(false);
     const [fieldOfficerSearch, setFieldOfficerSearch] = useState("");
     const [fieldOfficerAssigningId, setFieldOfficerAssigningId] = useState(null);
+
+    useEffect(() => {
+        if (!isLoggedIn) return undefined;
+
+        let isMounted = true;
+        profileService.getMyProfile()
+            .then((profile) => {
+                if (isMounted) setProfileAvatarUrl(profile?.avatar_url || null);
+            })
+            .catch((error) => console.warn('[HOME] Failed to load profile avatar:', error?.message || error));
+
+        return () => {
+            isMounted = false;
+        };
+    }, [isLoggedIn, authUser?.profilePictureUrl]);
 
     const loadFieldOfficers = useCallback(async () => {
         setFieldOfficersLoading(true);
@@ -1322,7 +1339,12 @@ export default function Home() {
     const authUserName = [authUser?.first_name, authUser?.last_name].filter(Boolean).join(' ');
     const displayUserName = apiUserProfile?.name || authUserName || "Welcome";
     const displayUserDate = apiUserProfile?.date_display || new Date().toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-    const displayUserAvatar = apiUserProfile?.avatar_url || authUser?.avatar_url || null;
+    const displayUserAvatar = [
+        profileAvatarUrl,
+        apiUserProfile?.avatar_url,
+        authUser?.profilePictureUrl,
+        authUser?.avatar_url,
+    ].find((url) => typeof url === 'string' && /^https?:\/\//i.test(url)) || null;
     const displayUserVerified = apiUserProfile?.is_verified ?? isKycCompleted;
 
     const displayProjectTitle = apiHeader?.name || selectedProject?.title || "Select Project";
