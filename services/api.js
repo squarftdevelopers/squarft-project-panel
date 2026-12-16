@@ -2,7 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { notifyUnauthorized } from '../utils/unauthorizedSession';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.squarft.com';
 
 console.log('🔧 [API CONFIG] Base URL:', API_BASE_URL);
 
@@ -59,7 +59,7 @@ api.interceptors.response.use(
     console.log('❌ [API RESPONSE ERROR]', errorDetails);
     
     // Handle different error types
-    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+    if (error.code === 'ECONNABORTED' || String(error.message || '').includes('timeout')) {
       console.error('⏱️ [API] Request timeout - backend may be down');
       error.userMessage = 'Server is taking too long to respond. Please check if the backend is running.';
     } else if (error.code === 'ERR_NETWORK' || !error.response) {

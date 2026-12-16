@@ -18,6 +18,7 @@
       "environment": "preview",
       "channel": "preview",
       "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.squarft.com",
         "EXPO_PUBLIC_USE_RN_FETCH": "1"
       },
       "android": {
@@ -28,6 +29,7 @@
       "environment": "production",
       "channel": "production",
       "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.squarft.com",
         "EXPO_PUBLIC_USE_RN_FETCH": "1"
       },
       "autoIncrement": true

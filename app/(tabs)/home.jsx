@@ -680,7 +680,7 @@ export default function Home() {
             
             Alert.alert(
                 'Connection Error',
-                `${errorMessage}\n\nMake sure:\n• Backend server is running on port 3001\n• Your IP address is correct (192.168.31.143)\n• You're on the same network`,
+                `${errorMessage}\n\nPlease retry. If the problem continues, contact support.`,
                 [
                     { text: 'Retry', onPress: () => fetchBackendProjects() },
                     { text: 'Continue Offline', style: 'cancel' }
