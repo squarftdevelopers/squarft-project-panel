@@ -49,7 +49,23 @@ const INVENTORY_TABS = [
 ];
 const STATUS_OPTIONS = ["Available"];
 
+const getDirectProjectStage = (project, pipelineStage = null) => {
+    if (project?.status === "draft") return "draft";
+    if (pipelineStage) return pipelineStage;
+    if (["active", "published"].includes(project?.status)) return "project_live";
+    if (project?.status === "rejected") return "rejected";
+    return "pending_verification";
+};
+
 const PIPELINE_STAGE_META = {
+    draft: {
+        label: "Draft",
+        sublabel: "Saved but not submitted for admin review",
+        badgeBg: "#F3F4F6",
+        badgeText: "#4B5563",
+        badgeBorder: "#D1D5DB",
+        icon: "document-text-outline",
+    },
     pending_verification: {
         label: "Under Admin Review",
         sublabel: "Project submitted directly for admin verification",
@@ -1604,7 +1620,7 @@ export default function Home() {
                                 const isSelected = project.id === selectedProjectId;
                                 const stageKey = project.usesFieldOfficerPipeline
                                     ? (project.leadStage || (project.status === "active" ? "project_live" : "new_lead"))
-                                    : (["active", "published"].includes(project.status) ? "project_live" : (project.status === "rejected" ? "rejected" : "pending_verification"));
+                                    : getDirectProjectStage(project);
                                 const meta = PIPELINE_STAGE_META[stageKey] || PIPELINE_STAGE_META.new_lead;
 
                                 return (
@@ -2151,7 +2167,7 @@ export default function Home() {
                                             ?? false;
                                         const stageKey = usesFieldOfficerPipeline
                                             ? (apiPipeline?.stage || currentProject?.leadStage || (currentProject?.status === 'active' ? 'project_live' : 'new_lead'))
-                                            : (apiPipeline?.stage || (["active", "published"].includes(currentProject?.status) ? 'project_live' : (currentProject?.status === 'rejected' ? 'rejected' : 'pending_verification')));
+                                            : getDirectProjectStage(currentProject, apiPipeline?.stage);
                                         const meta = PIPELINE_STAGE_META[stageKey] || PIPELINE_STAGE_META.new_lead;
                                         const progress = apiPipeline?.onboarding_progress !== undefined ? apiPipeline.onboarding_progress : (currentProject?.onboardingProgress !== undefined ? currentProject.onboardingProgress : (stageKey === 'project_live' ? 100 : 15));
 
