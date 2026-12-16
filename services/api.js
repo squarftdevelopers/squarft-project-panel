@@ -2,7 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { notifyUnauthorized } from '../utils/unauthorizedSession';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.squarft.com';
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.squarft.com').replace(/\/+$/, '');
 
 console.log('🔧 [API CONFIG] Base URL:', API_BASE_URL);
 

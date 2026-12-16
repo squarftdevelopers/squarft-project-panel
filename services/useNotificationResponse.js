@@ -12,12 +12,23 @@ export function useNotificationResponse(onOpen) {
     const [pending, setPending] = useState(null);
     const lastHandled = useRef(null);
     const open = useRef(onOpen);
-    open.current = onOpen;
+
+    useEffect(() => {
+        open.current = onOpen;
+    }, [onOpen]);
 
     useEffect(() => {
         let active = true;
+        const clearLastResponse = () => {
+            Notifications.clearLastNotificationResponseAsync()
+                .catch((error) => console.warn('Unable to clear cached notification response:', error.message));
+        };
         const receive = (response) => {
-            if (active && response) setPending(response);
+            if (!active || !response) return;
+            clearLastResponse();
+            const id = `${response.notification.request.identifier}:${response.actionIdentifier}`;
+            if (lastHandled.current === id) return;
+            setPending(response);
         };
         const subscription = Notifications.addNotificationResponseReceivedListener(receive);
         Notifications.getLastNotificationResponseAsync().then(receive)
@@ -45,8 +56,6 @@ export function useNotificationResponse(onOpen) {
         try {
             open.current(pending);
             lastHandled.current = id;
-            setPending(null);
-            Notifications.clearLastNotificationResponseAsync().catch(() => {});
         } catch (error) {
             console.warn('Unable to open notification:', error.message);
         }

@@ -1,9 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const getApiBaseUrl = () => {
-  const url = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:3001';
-  return url.replace(/\/+$/, '');
-};
+import { API_BASE_URL } from './api';
 
 export const supportApi = {
   createTicket: async ({
@@ -39,7 +35,7 @@ export const supportApi = {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const response = await fetch(`${getApiBaseUrl()}/api/support/tickets`, {
+      const response = await fetch(`${API_BASE_URL}/api/support/tickets`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
