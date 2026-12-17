@@ -1641,8 +1641,9 @@ function Step1({ errors = {}, setErrors }) {
                         placeholder="eg. 7867986757"
                         placeholderTextColor="#9CA3AF"
                         keyboardType="phone-pad"
+                        maxLength={10}
                         value={step1.salesOfficerContact}
-                        onChangeText={(v) => updateField('salesOfficerContact', v)}
+                        onChangeText={(v) => updateField('salesOfficerContact', v.replace(/\D/g, '').slice(0, 10))}
                         style={{ paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false }}
                     />
                 </Pressable>
@@ -1681,8 +1682,9 @@ function Step1({ errors = {}, setErrors }) {
                         placeholder="eg. 7867986757"
                         placeholderTextColor="#9CA3AF"
                         keyboardType="phone-pad"
+                        maxLength={10}
                         value={step1.responsiblePersonContact}
-                        onChangeText={(v) => updateField('responsiblePersonContact', v)}
+                        onChangeText={(v) => updateField('responsiblePersonContact', v.replace(/\D/g, '').slice(0, 10))}
                         style={{ paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false }}
                     />
                 </Pressable>
