@@ -49,11 +49,14 @@ const INVENTORY_TABS = [
 ];
 const STATUS_OPTIONS = ["Available"];
 
-const getDirectProjectStage = (project, pipelineStage = null) => {
-    if (project?.status === "draft") return "draft";
+const getProjectStage = (project, pipelineStage = null) => {
+    const status = String(project?.status || "").toLowerCase();
+    const approvalStatus = String(project?.approvalStatus || "").toLowerCase();
+
+    if (status === "draft") return "draft";
+    if (status === "rejected" || approvalStatus === "rejected") return "rejected";
+    if (["active", "published"].includes(status) || approvalStatus === "approved") return "project_live";
     if (pipelineStage) return pipelineStage;
-    if (["active", "published"].includes(project?.status)) return "project_live";
-    if (project?.status === "rejected") return "rejected";
     return "pending_verification";
 };
 
@@ -1619,8 +1622,8 @@ export default function Home() {
                             {projectOptions.map((project) => {
                                 const isSelected = project.id === selectedProjectId;
                                 const stageKey = project.usesFieldOfficerPipeline
-                                    ? (project.leadStage || (project.status === "active" ? "project_live" : "new_lead"))
-                                    : getDirectProjectStage(project);
+                                    ? getProjectStage(project, project.leadStage || "new_lead")
+                                    : getProjectStage(project);
                                 const meta = PIPELINE_STAGE_META[stageKey] || PIPELINE_STAGE_META.new_lead;
 
                                 return (
@@ -2117,11 +2120,11 @@ export default function Home() {
                                             <Text className="mt-2 text-[11px] font-lato-bold text-gray-400 text-center">No images available</Text>
                                         </View>
                                     )}
-                                    {displayCoverImage && (
+                                    {displayCoverImage && typeof selectedProject?.developer === "string" && selectedProject.developer.trim() ? (
                                         <View className="absolute top-2 left-2 bg-black/40 px-2 py-0.5 rounded-md">
                                             <Text className="text-white text-[8px] font-lato">{selectedProject.developer}</Text>
                                         </View>
-                                    )}
+                                    ) : null}
                                     {apiMedia.length > 1 && (
                                         <View className="absolute bottom-2 right-2 bg-black/60 px-2 py-1 rounded-md flex-row items-center">
                                             <Ionicons name="images-outline" size={11} color="white" />
@@ -2166,8 +2169,8 @@ export default function Home() {
                                             ?? currentProject?.usesFieldOfficerPipeline
                                             ?? false;
                                         const stageKey = usesFieldOfficerPipeline
-                                            ? (apiPipeline?.stage || currentProject?.leadStage || (currentProject?.status === 'active' ? 'project_live' : 'new_lead'))
-                                            : getDirectProjectStage(currentProject, apiPipeline?.stage);
+                                            ? getProjectStage(currentProject, apiPipeline?.stage || currentProject?.leadStage || "new_lead")
+                                            : getProjectStage(currentProject, apiPipeline?.stage);
                                         const meta = PIPELINE_STAGE_META[stageKey] || PIPELINE_STAGE_META.new_lead;
                                         const progress = apiPipeline?.onboarding_progress !== undefined ? apiPipeline.onboarding_progress : (currentProject?.onboardingProgress !== undefined ? currentProject.onboardingProgress : (stageKey === 'project_live' ? 100 : 15));
 
