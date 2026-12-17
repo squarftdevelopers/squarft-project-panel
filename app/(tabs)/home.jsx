@@ -47,7 +47,14 @@ const INVENTORY_TABS = [
     { key: "showroom", label: "Showroom" },
     { key: "office", label: "Office" },
 ];
-const STATUS_OPTIONS = ["Available"];
+const STATUS_OPTIONS = ["Available", "Booked", "Sold"];
+
+const normalizeInventoryStatus = (value) => {
+    const status = String(value || "").trim().toLowerCase();
+    if (status === "booked" || status === "locked") return "Booked";
+    if (status === "sold") return "Sold";
+    return "Available";
+};
 
 const getProjectStage = (project, pipelineStage = null) => {
     const status = String(project?.status || "").toLowerCase();
@@ -496,11 +503,16 @@ export default function Home() {
     };
 
     const openInventoryEdit = (unit, target) => {
+        const status = normalizeInventoryStatus(unit.status || unit.status_label);
+        if (status === "Sold") {
+            Alert.alert("Unit Sold", "Sold inventory is locked and cannot be edited.");
+            return;
+        }
+
         setInventoryEditTarget(target);
         setEditPrice(unit.price || unit.dealValue || unit.amount || "");
         setEditArea(unit.area || "");
-        if (String(unit.status).toLowerCase() !== "available") return;
-        setEditStatus(unit.status || "Available");
+        setEditStatus(status);
         setIsStatusDropdownOpen(false);
         setIsInventoryEditVisible(true);
     };
@@ -515,7 +527,13 @@ export default function Home() {
         // Patch a single property in the raw API format
         const patchProp = (p) =>
             p.id === realUnitId
-                ? { ...p, price_display: price.trim(), price: price.trim(), status_label: status, status: status.toLowerCase() }
+                ? {
+                    ...p,
+                    price_display: price.trim(),
+                    price: price.trim(),
+                    status_label: status === "Booked" ? "Locked" : status,
+                    status: status.toLowerCase(),
+                }
                 : p;
 
         // tower_floor grouping: towers[].floors[].properties[]
