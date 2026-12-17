@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { fetchDeveloperKyc, logout } from '../store/slices/authSlice';
@@ -11,6 +11,7 @@ import { authService } from '../services/authService';
 
 export default function KycModal() {
     const dispatch = useDispatch();
+    const pathname = usePathname();
     const [refreshing, setRefreshing] = useState(false);
     const {
         isLoggedIn,
@@ -30,11 +31,9 @@ export default function KycModal() {
     const submitted = ['submitted', 'under_review', 'in_review'].includes(status);
     const rejected = status === 'rejected';
     const approved = ['approved', 'verified'].includes(status);
-    // This component only exists inside the authenticated tabs layout. The
-    // KYC document screen is outside that layout, so route-name filtering here
-    // can only create false negatives during Expo Router cold-start hydration.
     const checkingStatus = !kycInitialized || (kycLoading && !kyc);
-    const visible = authChecked && isLoggedIn && Boolean(token) && !checkingStatus && !kycError && !approved;
+    const isKycScreenActive = pathname === '/kyc' || pathname.startsWith('/kyc/');
+    const visible = authChecked && isLoggedIn && Boolean(token) && !checkingStatus && !kycError && !approved && !isKycScreenActive;
     const actionLoading = checkingStatus || (submitted && (refreshing || kycLoading));
 
     useEffect(() => {
