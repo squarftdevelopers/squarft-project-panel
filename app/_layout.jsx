@@ -18,6 +18,7 @@ import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
 import AppActivityTracker from "../components/AppActivityTracker";
 
 import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
+import AppUpdateChecker from "../components/AppUpdateChecker";
 
 import {
     useFonts,
@@ -152,6 +153,7 @@ export default function RootLayout() {
                             <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
                             <Stack.Screen name="(screens)" options={{ headerShown: false, animation: "none" }} />
                         </Stack>
+                        <AppUpdateChecker enabled={!showAnimatedSplash} />
                         {showAnimatedSplash && (
                             <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
                         )}
