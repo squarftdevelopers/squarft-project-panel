@@ -152,7 +152,7 @@ const PIPELINE_STAGE_META = {
 
 export default function Home() {
     const router = useRouter();
-    const { projectId: notificationProjectId, tab: notificationTab } = useLocalSearchParams();
+    const { projectId: notificationProjectId, tab: notificationTab, startOnboarding } = useLocalSearchParams();
     const dispatch = useDispatch();
     const projectsData = useSelector((state) => state.projects.projects);
     const notifications = useSelector((state) => state.notifications?.list || []);
@@ -232,11 +232,17 @@ export default function Home() {
         }
     }, []);
 
-    const openProjectAssignmentSheet = async () => {
+    const openProjectAssignmentSheet = useCallback(async () => {
         await loadFieldOfficers();
         setFieldOfficerSearch("");
         setFieldOfficerSheetVisible(true);
-    };
+    }, [loadFieldOfficers]);
+
+    useEffect(() => {
+        if (!startOnboarding) return;
+        router.setParams({ startOnboarding: undefined });
+        openProjectAssignmentSheet();
+    }, [startOnboarding, router, openProjectAssignmentSheet]);
 
     const assignFieldOfficerAndContinue = async (officer) => {
         if (!officer?.id) return;

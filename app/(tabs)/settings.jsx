@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, View, TouchableOpacity, ScrollView, Alert, StatusBar, ActivityIndicator, RefreshControl } from "react-native";
+import { Platform, Text, View, TouchableOpacity, ScrollView, Alert, StatusBar, ActivityIndicator, RefreshControl } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import * as ImagePicker from "expo-image-picker";
@@ -259,7 +259,7 @@ export default function Settings() {
 
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: Platform.OS === "ios" ? 90 + insets.bottom : 40 }}
                 className="flex-1"
                 alwaysBounceVertical={true}
                 refreshControl={
