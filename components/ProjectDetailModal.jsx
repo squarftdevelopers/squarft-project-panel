@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { dealService } from "../services/dealService";
 import ImageLightbox from "./ImageLightbox";
+import SuccessNotice from "./SuccessNotice";
 
 const { width } = Dimensions.get("window");
 
@@ -314,6 +315,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
     const [loadingSchedule, setLoadingSchedule] = useState(false);
     const [savingCollection, setSavingCollection] = useState(false);
     const [realPaymentSchedule, setRealPaymentSchedule] = useState(null);
+    const [successMessage, setSuccessMessage] = useState("");
     const snapPoints = useMemo(() => ["88%"], []);
     
     const activeDealId = getActiveDealId(variant);
@@ -492,7 +494,7 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                     });
                 }
                 
-                Alert.alert("Success", "Payment recorded successfully!");
+                setSuccessMessage("Payment recorded successfully");
                 closeCollectForm();
             }
         } catch (err) {
@@ -632,6 +634,8 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
     };
 
     return (
+        <>
+            <SuccessNotice message={successMessage} onHide={() => setSuccessMessage("")} />
         <BottomSheetModal
             ref={sheetRef}
             index={0}
@@ -997,5 +1001,6 @@ export default function ProjectDetailModal({ visible, onClose, project, variant,
                 </View>
             </BottomSheetScrollView>
         </BottomSheetModal>
+        </>
     );
 }

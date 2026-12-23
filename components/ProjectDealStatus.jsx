@@ -9,6 +9,7 @@ import TabTimeline from "./myDeals/TabTimeline";
 import TabPayments from "./myDeals/TabPayments";
 import TabDocuments from "./myDeals/TabDocuments";
 import TabOverview from "./myDeals/TabOverview";
+import SuccessNotice from "./SuccessNotice";
 
 // Set to true to restore the Deal Created tab and its original default selection.
 const SHOW_DEAL_CREATED_TAB = false;
@@ -94,6 +95,7 @@ export default function DealDetails() {
         finally { setRefreshing(false); }
     };
     const [collectingId, setCollectingId] = useState(null);
+    const [successMessage, setSuccessMessage] = useState('');
     const collectionLock = useRef(false);
     const requestCollection = (payment, tokenOnly = false) => {
         if (collectionLock.current || Boolean(payment.is_token) !== tokenOnly || !['upcoming','overdue'].includes(payment.status)) return;
@@ -105,7 +107,7 @@ export default function DealDetails() {
                 try {
                     const response = await api.post(`/api/project-panel/owner-deals/${id}/payments/${payment.id}/${tokenOnly ? 'collect-token' : 'collect'}`);
                     await onRefresh();
-                    Alert.alert('Payment collected', response.data.message || 'Payment collected successfully.');
+                    setSuccessMessage(response.data.message || 'Payment collected successfully');
                 } catch(e) { Alert.alert('Unable to collect', e.response?.data?.message || 'Please try again.'); }
                 finally { collectionLock.current = false; setCollectingId(null); }
             } },
@@ -147,6 +149,7 @@ export default function DealDetails() {
 
     return (
         <View className="flex-1 bg-white">
+            <SuccessNotice message={successMessage} onHide={() => setSuccessMessage('')} />
             <Modal visible={showDealId} transparent animationType="fade" onRequestClose={() => setShowDealId(false)}>
                 <View className="flex-1 justify-center bg-black/40 px-6">
                     <View accessibilityViewIsModal className="rounded-2xl bg-white p-5">

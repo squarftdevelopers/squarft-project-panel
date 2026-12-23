@@ -3,12 +3,14 @@ import { View, Text, Pressable, Linking, ActivityIndicator, Alert } from 'react-
 import { Ionicons } from '@expo/vector-icons';
 import { pickUpload } from '../../utils/pickUpload';
 import api from '../../services/api';
+import SuccessNotice from '../SuccessNotice';
 
 const label = status => ({required:'Upload requested',pending:'Awaiting admin review',verified:'Approved',rejected:'Please upload again'}[status] || status);
 export default function TabDocuments({ documents = [], dealId, onUploaded }) {
     const [activeTab, setActiveTab] = useState('shared');
     const [error, setError] = useState('');
     const [uploading, setUploading] = useState(null);
+    const [successMessage, setSuccessMessage] = useState('');
     const uploadLock = useRef(false);
     const visible = documents.filter(document => activeTab === 'shared' ? document.source === 'admin' : document.source === 'project_panel');
     const upload = async document => {
@@ -26,11 +28,12 @@ export default function TabDocuments({ documents = [], dealId, onUploaded }) {
             setUploading(document.id);
             await api.post(`/api/project-panel/owner-deals/${dealId}/documents/${document.id}/upload`,form,{headers:{'Content-Type':'multipart/form-data'},timeout:60000});
             await onUploaded?.();
-            Alert.alert('Document submitted','Your document has been sent to admin for review.');
+            setSuccessMessage('Document submitted for review');
         } catch(e) { setError(e.response?.data?.message || e.message || 'Unable to upload document. Please try again.'); }
         finally { uploadLock.current=false; setUploading(null); }
     };
     return <View>
+        <SuccessNotice message={successMessage} onHide={() => setSuccessMessage('')} />
         <View className="flex-row bg-[#EEEDFF] rounded-[10px] p-1 mb-4">
             {[['shared','Shared documents'],['requested','Requested documents']].map(([id,title]) => <Pressable key={id} onPress={() => setActiveTab(id)} className={`flex-1 rounded-lg py-2 items-center ${activeTab===id ? 'bg-white' : ''}`}><Text className={`text-[11px] font-manrope-bold ${activeTab===id ? 'text-[#4F48ED]' : 'text-[#9CA3AF]'}`}>{title}</Text></Pressable>)}
         </View>
