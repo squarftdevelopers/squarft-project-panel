@@ -196,7 +196,7 @@ const projectSlice = createSlice({
                             const config = section.configs?.find(cfg => cfg.id === configId) || {};
                             const override = section.unitOverrides?.[key] || {};
 
-                            const displayNum = `${r}${c.toString().padStart(2, '0')}`;
+                            const displayNum = String(c);
                             const rangeLabel = (section.name || '').trim() || 'A';
                             const rangeBasedNumber = `${rangeLabel}-${c}`;
                             const defaultPropertyNumber = (subType === 'plot' || subType === 'villa' || subType === 'rowhouse')
