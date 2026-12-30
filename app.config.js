@@ -14,7 +14,7 @@ if (!googleMapsApiKey) {
 }
 
 export default {
-  name: 'SquarFT Project Panel',
+  name: 'Project Partner',
   slug: 'squarft-project-panel',
   version: '1.0.0',
   orientation: 'portrait',
@@ -27,7 +27,7 @@ export default {
   owner: 'squarft-team',
 
   ios: {
-    icon: './assets/icons/app-icon.png',
+    icon: './assets/icons/app-icon-ios.png',
     supportsTablet: true,
     bundleIdentifier: 'com.squarft.projectpanel',
 
@@ -40,6 +40,7 @@ export default {
     package: 'com.squarft.projectpanel',
 
     adaptiveIcon: {
+      foregroundImage: './assets/icons/app-icon.png',
       backgroundColor: '#E6F4FE',
     },
 
@@ -72,10 +73,10 @@ export default {
       'expo-location',
       {
         locationAlwaysAndWhenInUsePermission:
-          'Allow SquarFT Project Panel to use your location to auto-fill the project address.',
+          'Allow Project Partner to use your location to auto-fill the project address.',
 
         locationWhenInUsePermission:
-          'Allow SquarFT Project Panel to use your location to auto-fill the project address.',
+          'Allow Project Partner to use your location to auto-fill the project address.',
       },
     ],
 
@@ -106,10 +107,10 @@ export default {
       'expo-image-picker',
       {
         photosPermission:
-          'Allow SquarFT Project Panel to access your photos to upload KYC documents.',
+          'Allow Project Partner to access your photos to upload KYC documents.',
 
         cameraPermission:
-          'Allow SquarFT Project Panel to access your camera to take a KYC selfie.',
+          'Allow Project Partner to access your camera to take a KYC selfie.',
       },
     ],
   ],

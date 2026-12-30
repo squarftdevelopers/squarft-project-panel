@@ -1,7 +1,7 @@
 export const initialNotifications = [
     {
         id: 1,
-        title: "Welcome to SquarFT Project Panel",
+        title: "Welcome to Project Partner",
         description: "Your project alerts, customer activity, approvals, visits, and deal updates will appear here.",
         time: "Just now",
         type: "success",

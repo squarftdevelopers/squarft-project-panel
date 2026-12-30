@@ -18,7 +18,7 @@ import {
     fetchDeveloperKyc,
 } from "../../store/slices/authSlice";
 
-const logo = require("../../assets/icons/app-icon.png");
+const logo = require("../../assets/icons/app-icon-internal.png");
 
 const COUNTRY_CODE = "+91";
 

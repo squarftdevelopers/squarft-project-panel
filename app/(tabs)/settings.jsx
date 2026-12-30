@@ -70,7 +70,7 @@ export default function Settings() {
     const handleLogout = () => {
         Alert.alert(
             "Logout",
-            "Are you sure you want to log out of SquarFT Project Panel?",
+            "Are you sure you want to log out of Project Partner?",
             [
                 { text: "Cancel", style: "cancel" },
                 {

@@ -1,7 +1,7 @@
 import { Image, Text, View } from "react-native";
 import { Link } from "expo-router";
 
-const logo = require("../assets/icons/app-icon.png");
+const logo = require("../assets/icons/app-icon-internal.png");
 
 export default function AuthHeader({ title, subtitle, actionLabel, actionHref }) {
     return (
