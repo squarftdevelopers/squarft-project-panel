@@ -17,8 +17,9 @@ import { setUnauthorizedHandler } from '../utils/unauthorizedSession';
 import PushNotificationRegistrar from "../components/PushNotificationRegistrar";
 import AppActivityTracker from "../components/AppActivityTracker";
 
-import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
-import AppUpdateChecker from "../components/AppUpdateChecker";
+import * as Updates from "expo-updates";
+import AppLoadingScreen from "../components/AppLoadingScreen";
+import { KycAccessGate } from "../components/KycAccessGate";
 
 import {
     useFonts,
@@ -28,7 +29,7 @@ import {
     Lato_900Black,
 } from "@expo-google-fonts/lato";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(console.warn);
 
 function AppInit() {
     const dispatch = useDispatch();
@@ -115,7 +116,12 @@ function SessionExpiryGuard() {
 }
 
 export default function RootLayout() {
-    const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
+    const canCheckForUpdates = !__DEV__
+        && ["android", "ios"].includes(Platform.OS)
+        && Updates.isEnabled;
+    const [otaCheckFinished, setOtaCheckFinished] = useState(!canCheckForUpdates);
+    const [otaUpdateStatus, setOtaUpdateStatus] = useState(canCheckForUpdates ? "checking" : null);
+    const [fontLoadTimedOut, setFontLoadTimedOut] = useState(false);
     const [fontsLoaded, fontError] = useFonts({
         Manrope_500Medium: require("../assets/fonts/deals/Manrope_500Medium.ttf"),
         Manrope_700Bold: require("../assets/fonts/deals/Manrope_700Bold.ttf"),
@@ -129,12 +135,68 @@ export default function RootLayout() {
     });
 
     useEffect(() => {
-        if (!fontsLoaded && !fontError) return undefined;
-        const timer = setTimeout(() => SplashScreen.hideAsync(), 180);
-        return () => clearTimeout(timer);
+        if (!canCheckForUpdates) return undefined;
+
+        let isMounted = true;
+        const checkAndApplyUpdate = async () => {
+            try {
+                const update = await Updates.checkForUpdateAsync();
+                if (!isMounted) return;
+                if (!update.isAvailable) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                    return;
+                }
+
+                setOtaUpdateStatus("downloading");
+                const result = await Updates.fetchUpdateAsync();
+                if (!isMounted) return;
+                if (!result.isNew && !result.isRollBackToEmbedded) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                    return;
+                }
+
+                setOtaUpdateStatus("applying");
+                await Updates.reloadAsync();
+                if (isMounted) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                }
+            } catch (error) {
+                console.warn("OTA update check/apply failed; continuing with the installed update:", error);
+                if (isMounted) {
+                    setOtaUpdateStatus(null);
+                    setOtaCheckFinished(true);
+                }
+            }
+        };
+
+        void checkAndApplyUpdate();
+        return () => {
+            isMounted = false;
+        };
+    }, [canCheckForUpdates]);
+
+    useEffect(() => {
+        if (fontsLoaded || fontError) return undefined;
+
+        const timeout = setTimeout(() => {
+            setFontLoadTimedOut(true);
+        }, 3000);
+
+        return () => clearTimeout(timeout);
     }, [fontsLoaded, fontError]);
 
-    if (!fontsLoaded && !fontError) return null;
+    useEffect(() => {
+        SplashScreen.hideAsync().catch((error) => {
+            console.warn("SplashScreen.hideAsync error:", error);
+        });
+    }, []);
+
+    if ((!fontsLoaded && !fontError && !fontLoadTimedOut) || !otaCheckFinished) {
+        return <AppLoadingScreen updateStatus={otaUpdateStatus} />;
+    }
 
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
@@ -147,16 +209,14 @@ export default function RootLayout() {
                         <SessionExpiryGuard />
                         <AppActivityTracker />
                         <PushNotificationRegistrar />
-                        <Stack>
-                            <Stack.Screen name="index" options={{ headerShown: false }} />
-                            <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
-                            <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
-                            <Stack.Screen name="(screens)" options={{ headerShown: false, animation: "none" }} />
-                        </Stack>
-                        <AppUpdateChecker enabled={!showAnimatedSplash} />
-                        {showAnimatedSplash && (
-                            <AnimatedSplashScreen onFinish={() => setShowAnimatedSplash(false)} />
-                        )}
+                        <KycAccessGate>
+                            <Stack>
+                                <Stack.Screen name="index" options={{ headerShown: false }} />
+                                <Stack.Screen name="(auth)" options={{ headerShown: false, animation: "none" }} />
+                                <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "none" }} />
+                                <Stack.Screen name="(screens)" options={{ headerShown: false, animation: "none" }} />
+                            </Stack>
+                        </KycAccessGate>
                     </SafeAreaProvider>
                 </BottomSheetModalProvider>
             </Provider>

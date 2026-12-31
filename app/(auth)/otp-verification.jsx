@@ -15,7 +15,6 @@ import {
     verifyOtpThunk,
     registerThunk,
     loginThunk,
-    fetchDeveloperKyc,
 } from "../../store/slices/authSlice";
 
 const logo = require("../../assets/icons/app-icon-internal.png");
@@ -102,7 +101,6 @@ export default function OtpVerification() {
 
                 const userObj = loginResult.payload?.user;
                 if (userObj?.branch_id) {
-                    await dispatch(fetchDeveloperKyc());
                     router.replace("/(tabs)/home");
                 } else {
                     router.replace("/(auth)/location-permission");

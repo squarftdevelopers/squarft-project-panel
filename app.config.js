@@ -24,7 +24,6 @@ export default {
   scheme: 'squarftprojectpanel',
 
   userInterfaceStyle: 'automatic',
-  owner: 'squarft-team',
 
   ios: {
     icon: './assets/icons/app-icon-ios.png',
@@ -83,8 +82,8 @@ export default {
     [
       'expo-splash-screen',
       {
-        image: './assets/icons/icon.png',
-        resizeMode: 'cover',
+        image: './assets/icons/app-icon-internal.png',
+        resizeMode: 'contain',
         imageWidth: 200,
         backgroundColor: '#4A43EC',
 

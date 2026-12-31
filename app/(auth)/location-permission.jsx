@@ -25,7 +25,6 @@ import Animated, {
 import {
     detectAndAssignBranchThunk,
     assignBranchThunk,
-    fetchDeveloperKyc,
     logout,
     setLocation,
 } from "../../store/slices/authSlice";
@@ -248,7 +247,6 @@ export default function LocationPermissionScreen() {
 
             dispatch(setLocation(effectiveLocation));
 
-            await dispatch(fetchDeveloperKyc());
             router.replace("/(tabs)/home");
         } catch (assignError) {
             console.error("[LOCATION PERMISSION] Assign branch error:", assignError);

@@ -1,13 +1,15 @@
+import { useKycAccess } from "../../components/KycAccessGate";
 import { Redirect, Stack } from "expo-router";
 import { useSelector } from "react-redux";
-import KycModal from "../../components/KycModal";
 
 export default function TabsLayout() {
     const { isLoggedIn, authChecked } = useSelector((state) => state.auth);
 
+    const { approved } = useKycAccess();
     if (authChecked && !isLoggedIn) {
         return <Redirect href="/(auth)/login" />;
     }
+    if (!approved) return null;
 
     return (
         <>
@@ -16,7 +18,6 @@ export default function TabsLayout() {
                 <Stack.Screen name="add-project" />
                 <Stack.Screen name="settings" />
             </Stack>
-            <KycModal />
         </>
     );
 }

@@ -1,8 +1,8 @@
+import { useKycAccess } from "../../components/KycAccessGate";
 import { Redirect, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { DynamicColorIOS } from "react-native";
 import { useSelector } from "react-redux";
-import KycModal from "../../components/KycModal";
 
 const TAB_COLOR = "#4A43EC";
 
@@ -10,9 +10,11 @@ export default function TabsLayout() {
     const router = useRouter();
     const { isLoggedIn, authChecked } = useSelector((state) => state.auth);
 
+    const { approved } = useKycAccess();
     if (authChecked && !isLoggedIn) {
         return <Redirect href="/(auth)/login" />;
     }
+    if (!approved) return null;
 
     const openOnboarding = () => {
         router.navigate({ pathname: "/(tabs)/home", params: { startOnboarding: String(Date.now()) } });
@@ -42,7 +44,6 @@ export default function TabsLayout() {
                     <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
                 </NativeTabs.Trigger>
             </NativeTabs>
-            <KycModal />
         </>
     );
 }
