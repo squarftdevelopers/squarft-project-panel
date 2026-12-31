@@ -2517,8 +2517,7 @@ function Step3() {
 
         const result = await pickUpload({
             mediaTypes: ['images'],
-            allowsMultipleSelection: true,
-            selectionLimit: 5 - currentImages.length,
+            allowsEditing: true,
             quality: 0.8,
         });
 
