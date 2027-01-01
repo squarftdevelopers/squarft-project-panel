@@ -236,7 +236,11 @@ export default function AddProject() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Drafts modal state
-    const { projectId: notificationProjectId, step: notificationStep } = useLocalSearchParams();
+    const { projectId: notificationProjectId, step: notificationStep, edit } = useLocalSearchParams();
+    const [restoring, setRestoring] = useState(Boolean(notificationProjectId));
+    useEffect(() => {
+        if (edit) return () => { dispatch(resetForm()); };
+    }, [dispatch, edit]);
     const resumedNotificationProject = useRef(null);
     const [draftsVisible, setDraftsVisible] = useState(false);
     const [drafts, setDrafts] = useState([]);
@@ -260,6 +264,8 @@ export default function AddProject() {
     };
 
     const resumeDraft = async (draft) => {
+        setRestoring(true);
+        setStep1Errors({});
         dispatch(resetForm());
         dispatch(setProjectId(draft.id));
         setDraftsVisible(false);
@@ -274,7 +280,7 @@ export default function AddProject() {
             const s4 = resumeData.step4 || {};
             const s5 = resumeData.step5 || {};
 
-            console.log('🔍 [RESUME step5]', JSON.stringify(s5, null, 2));
+
 
             // Step 1
             dispatch(updateStep1({
@@ -310,8 +316,8 @@ export default function AddProject() {
                 }
             });
 
-            // Also restore from step2.property_types if variants are empty
-            if (variants.length === 0) {
+            // Keep property types that do not have any variants yet.
+            {
                 (s2.property_types || []).forEach((pt) => {
                     const key = `${pt.main_type}_${pt.sub_type}`;
                     if (!seen.has(key)) {
@@ -543,7 +549,7 @@ export default function AddProject() {
             });
 
             // Step 4
-            if (s4.possession_status || s4.project_launch_status || s4.development_progress != null || s4.overall_approval_status) {
+            if (s4.approvals || s4.possession_status || s4.project_launch_status || s4.development_progress != null || s4.overall_approval_status) {
                 // Parse development_checklist safely
                 const parseChecklist = (val) => {
                     if (Array.isArray(val)) return val;
@@ -731,9 +737,18 @@ export default function AddProject() {
                         .map(m => ({ uri: m.url, key: m.key, name: m.label || 'Document', isRemote: true })),
                 }));
 
-            setTimeout(() => dispatch(setStep(Math.min(resumeAt, 6))), 100);
+            if (edit && resumeData.last_completed_step) {
+                dispatch(setStep(Math.min(Number(resumeData.last_completed_step) + 1, 6)));
+            }
+            dispatch(setStep(Math.min(resumeAt, 6)));
 
         } catch (e) {
+            if (draft.notificationStep) {
+                dispatch(resetForm());
+                router.replace('/(tabs)/home');
+                alert("Could not load the project. Please try again.");
+                return;
+            }
             console.warn("Resume API failed, falling back to basic draft data", e);
             // Fallback: restore step1 from the draft list item and go to step 1
             dispatch(updateStep1({
@@ -752,14 +767,17 @@ export default function AddProject() {
             }));
             const lastDone = draft.last_completed_step || 1;
             setTimeout(() => dispatch(setStep(Math.min(lastDone + 1, 6))), 100);
+        } finally {
+            setRestoring(false);
         }
     };
 
     useEffect(() => {
-        if (!notificationProjectId || resumedNotificationProject.current === notificationProjectId) return;
-        resumedNotificationProject.current = notificationProjectId;
+        const token = edit || notificationProjectId;
+        if (!notificationProjectId || resumedNotificationProject.current === token) return;
+        resumedNotificationProject.current = token;
         resumeDraft({ id: notificationProjectId, notificationStep: Math.max(1, Math.min(6, Number(notificationStep) || 1)) });
-    }, [notificationProjectId, notificationStep]);
+    }, [notificationProjectId, notificationStep, edit]);
 
     useEffect(() => {
         scrollRef.current?.scrollToPosition?.(0, 0, false);
@@ -1262,6 +1280,12 @@ export default function AddProject() {
                     return;
                 }
 
+                if (edit && projectId === notificationProjectId) {
+                    dispatch(resetForm());
+                    router.replace('/(tabs)/home');
+                    alert('Project updated and submitted for review.');
+                    return;
+                }
                 dispatch(addProject({
                     id: projectId,
                     ...step1,
@@ -1385,6 +1409,7 @@ export default function AddProject() {
         return () => subscription.remove();
     }, [currentStep, dispatch, isSubmitting]));
 
+    if (restoring) return <ActivityIndicator style={{ flex: 1 }} color="#4A43EC" />;
     return (
         <>
         <View className="flex-1 bg-[#F8F9FE]">
@@ -1410,7 +1435,7 @@ export default function AddProject() {
                             <TouchableOpacity onPress={handleBack} disabled={isSubmitting} className="p-1">
                                 <Ionicons name="arrow-back" size={20} color="white" />
                             </TouchableOpacity>
-                            <Text className="text-white text-base font-lato-bold">Add Project</Text>
+                            <Text className="text-white text-base font-lato-bold">{edit && projectId === notificationProjectId ? 'Edit Project' : 'Add Project'}</Text>
                             <View className="flex-row items-center gap-2">
                                 <TouchableOpacity
                                     onPress={() => handleNext({ save: true })}
@@ -1425,10 +1450,10 @@ export default function AddProject() {
                                     )}
                                     <Text className="text-white text-xs font-lato-bold">Save</Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity onPress={openDrafts} className="flex-row items-center gap-1 px-2 py-1 rounded-lg bg-white/20">
+                                {!edit && <TouchableOpacity onPress={openDrafts} className="flex-row items-center gap-1 px-2 py-1 rounded-lg bg-white/20">
                                     <Ionicons name="document-text-outline" size={14} color="white" />
                                     <Text className="text-white text-xs font-lato-bold">Drafts</Text>
-                                </TouchableOpacity>
+                                </TouchableOpacity>}
                             </View>
                         </View>
 

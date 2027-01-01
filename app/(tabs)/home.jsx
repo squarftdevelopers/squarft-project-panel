@@ -36,7 +36,8 @@ const SkeletonBox = ({ width, height, borderRadius = 8, style }) => {
     const opacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] });
     return <Animated.View style={[{ width, height, borderRadius, backgroundColor: "#E2E8F0", opacity }, style]} />;
 };
-const HOME_TABS = ["Overview", "Inventory", "Visits", "Deals"];
+import { ProjectActions, ProjectApprovals } from "../../components/ProjectReview";
+const HOME_TABS = ["Overview", "Inventory", "Visits", "Deals", "Approvals"];
 const DROPDOWN_LAYER = 2147483647;
 const INVENTORY_TABS = [
     { key: "apartment", label: "Apartment" },
@@ -702,10 +703,10 @@ export default function Home() {
             setProjectsLoading(true);
             const res = await projectOverviewApi.getProjectsList();
             const list = res.data?.data || [];
+            setBackendProjects(list);
+            setProjectsList(list);
+            setSelectedProjectId(current => list.some(p => p.id === current) ? current : list[0]?.id || "");
             if (list.length > 0) {
-                setBackendProjects(list);
-                setProjectsList(list);
-                setSelectedProjectId((current) => current || list[0].id);
                 setRealProjectId(list[0].id);
                 list.forEach((p) => {
                     dispatch(addProject({
@@ -2038,7 +2039,7 @@ export default function Home() {
                         <TouchableOpacity
                             key={tab}
                             onPress={() => handleTabPress(tab)}
-                            className={`pb-2 px-1.5 ${activeTab === tab ? "border-b-2 border-[#4A43EC]" : ""}`}
+                            className={`pb-2 px-0.5 ${activeTab === tab ? "border-b-2 border-[#4A43EC]" : ""}`}
                         >
                             <Text className={`${activeTab === tab ? "text-[#4A43EC] font-lato-bold" : "text-gray-400 font-lato"} text-[11px]`}>
                                 {tab}
@@ -2064,8 +2065,11 @@ export default function Home() {
                     ) : undefined
                 }
             >
-                {activeTab === "Overview" ? (
+                {activeTab === "Approvals" ? (
+                    <ProjectApprovals key={selectedProjectId} projectId={selectedProjectId} />
+                ) : activeTab === "Overview" ? (
                     <View className="pt-2">
+                        <ProjectActions key={`actions-${selectedProjectId}`} project={projectsList.find(p => p.id === selectedProjectId)} />
                         {!hasProjects ? (
                             <View className="mx-5 my-4 bg-white rounded-[20px] border border-gray-100 items-center justify-center py-12 px-6">
                                 <View className="w-14 h-14 rounded-full bg-[#EEF0FF] items-center justify-center">
@@ -2081,7 +2085,7 @@ export default function Home() {
                                 </TouchableOpacity>
                             </View>
                         ) : (
-                        <View key={selectedProject.id} className="mx-5 my-4 bg-white rounded-[20px] border border-gray-200 shadow-sm overflow-hidden">
+                        <View key={`overview-${selectedProjectId}`} className="mx-5 my-4 bg-white rounded-[20px] border border-gray-200 shadow-sm overflow-hidden">
                             {overviewLoading ? (
                                 <>
                                     {/* Image skeleton */}

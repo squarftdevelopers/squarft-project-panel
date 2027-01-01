@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
+import { AndroidImportance } from "expo-notifications";
 import * as Notifications from "expo-notifications";
 import {
     PUSH_NOTIFICATION_ANDROID_CHANNEL_ID,
@@ -28,10 +29,9 @@ export const ensureAndroidNotificationChannelAsync = async () => {
 
     await Notifications.setNotificationChannelAsync(PUSH_NOTIFICATION_ANDROID_CHANNEL_ID, {
         name: "Project panel alerts",
-        importance: Notifications.AndroidImportance.MAX,
+        importance: AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: "#4A43EC",
-        sound: "default",
     });
 };
 

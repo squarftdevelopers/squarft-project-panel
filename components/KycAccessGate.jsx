@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
 import { useRouter, useSegments } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import AppLoadingScreen from "./AppLoadingScreen";
@@ -68,7 +67,19 @@ export function KycAccessGate({ children }) {
     return (
         <KycAccess.Provider value={{ approved, required, result: checked ? result : null, readKyc, recordKyc, setReady }}>
             {children}
-            {checking && <AppLoadingScreen style={[StyleSheet.absoluteFillObject, { zIndex: 10000, elevation: 10000 }]} />}
+            {checking && (
+                <AppLoadingScreen
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        zIndex: 10000,
+                        elevation: 10000,
+                    }}
+                />
+            )}
             <AppUpdateChecker enabled={!checking && !onKyc} />
         </KycAccess.Provider>
     );

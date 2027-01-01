@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 
@@ -7,8 +7,10 @@ const FADE_DURATION_MS = 280;
 
 export default function AnimatedSplashScreen({ onFinish }) {
     const finish = useRef(onFinish);
-    finish.current = onFinish;
-    const opacity = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+        finish.current = onFinish;
+    }, [onFinish]);
+    const opacity = useMemo(() => new Animated.Value(1), []);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -36,7 +38,7 @@ export default function AnimatedSplashScreen({ onFinish }) {
 
 const styles = StyleSheet.create({
     container: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: '#4848ff',
         zIndex: 9999,
     },

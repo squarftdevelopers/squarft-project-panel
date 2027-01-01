@@ -56,6 +56,7 @@ export default {
   },
 
   plugins: [
+    ['react-native-share', { ios: ['whatsapp'], android: ['com.whatsapp'] }],
     'expo-router',
     'expo-asset',
     [

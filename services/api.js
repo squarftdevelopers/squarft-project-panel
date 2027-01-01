@@ -86,6 +86,7 @@ api.interceptors.response.use(
 
 // Project Form APIs
 export const projectFormApi = {
+    updateBasicDetails: (projectId, data) => api.put(`/api/v1/project-panel/form/${projectId}/basic-details`, data),
     createDraft: (data) => api.post('/api/v1/project-panel/form/draft', data),
     configurePropertyTypes: (projectId, data) => api.put(`/api/v1/project-panel/form/${projectId}/property-types`, data),
     createVariant: (projectId, data) => api.post(`/api/v1/project-panel/form/${projectId}/variants`, data),
@@ -114,7 +115,7 @@ export const projectFormApi = {
 
 // Project Overview APIs
 export const projectOverviewApi = {
-    getProjectsList: () => api.get('/api/v1/project-panel/overview/list'),
+    getProjectsList: () => api.get('/api/v1/project-panel/overview/list?includeDrafts=true'),
     getProjectOverview: (projectId) => api.get(`/api/v1/project-panel/overview/${projectId}`),
     getDraftProjects: () => api.get('/api/v1/project-panel/overview/my-drafts'),
 };
