@@ -16,7 +16,7 @@ if (!googleMapsApiKey) {
 export default {
   name: 'Project Partner',
   slug: 'squarft-project-panel',
-  version: '1.0.0',
+  version: '1.0.4',
   orientation: 'portrait',
 
   icon: './assets/icons/app-icon.png',
